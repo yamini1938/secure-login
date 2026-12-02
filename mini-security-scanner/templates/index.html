@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="panel">
+  <form method="POST" action="{{ url_for('index') }}">
+    <label for="target_url">Target URL (authorized lab target only)</label>
+    <input type="text" id="target_url" name="target_url"
+           placeholder="http://localhost:3000/#/search?q=test"
+           value="{{ result.target_url if result else '' }}">
+    <div class="note">
+      Tip: include a query parameter (e.g. <code>?id=1</code> or <code>?q=test</code>) so the SQLi
+      and XSS checks have something to inject into.
+    </div>
+    <button type="submit">Run Security Scan</button>
+  </form>
+</div>
+
+{% if result %}
+<div class="panel">
+  <h2>Scan Summary</h2>
+  <p><strong>Target:</strong> {{ result.target_url }}</p>
+  <p><strong>Scanned at:</strong> {{ result.scanned_at }}</p>
+  <p><strong>HTTP Status:</strong> {{ result.status_code }}</p>
+  <p><strong>Overall Risk Level:</strong>
+    <span class="risk-badge risk-{{ result.risk_level }}">{{ result.risk_level }}</span>
+  </p>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <div class="num">{{ result.findings|length }}</div>
+      <div class="label">Total Findings</div>
+    </div>
+    <div class="summary-card">
+      <div class="num">{{ result.findings|selectattr('severity','equalto','High')|list|length }}</div>
+      <div class="label">High Severity</div>
+    </div>
+    <div class="summary-card">
+      <div class="num">{{ result.findings|selectattr('severity','equalto','Medium')|list|length }}</div>
+      <div class="label">Medium Severity</div>
+    </div>
+    <div class="summary-card">
+      <div class="num">{{ result.findings|selectattr('severity','equalto','Low')|list|length }}</div>
+      <div class="label">Low Severity</div>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;">
+    <a class="btn" href="{{ url_for('download_markdown') }}">⬇ Download Markdown Report</a>
+    <a class="btn btn-secondary" href="{{ url_for('download_pdf') }}">⬇ Download PDF Report</a>
+  </div>
+</div>
+
+<div class="panel">
+  <h2>Findings</h2>
+
+  {% if result.sqli_note %}<p class="note">SQLi test: {{ result.sqli_note }}</p>{% endif %}
+  {% if result.xss_note %}<p class="note">XSS test: {{ result.xss_note }}</p>{% endif %}
+
+  {% if result.findings %}
+    {% for f in result.findings %}
+    <div class="finding {{ f.severity }}">
+      <div class="finding-title">{{ f.check }}
+        <span class="finding-sev" style="color: {% if f.severity=='High' %}#e3344a{% elif f.severity=='Medium' %}#e3a33a{% else %}#3ab07d{% endif %}">● {{ f.severity }}</span>
+      </div>
+      <div class="finding-detail">{{ f.detail }}</div>
+      <div class="finding-suggestion">💡 {{ f.suggestion }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p>No vulnerabilities found by the automated checks. Note: absence of findings does not guarantee the
+      target is secure — manual testing is still recommended.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

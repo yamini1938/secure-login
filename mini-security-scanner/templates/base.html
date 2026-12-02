@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Security Assessment Tool</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #171a23;
+    --border: #2a2e3a;
+    --red: #e3344a;
+    --red-dark: #7a0d14;
+    --text: #e6e8ee;
+    --muted: #9aa0ad;
+    --high: #e3344a;
+    --medium: #e3a33a;
+    --low: #3ab07d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(90deg, var(--red-dark), var(--red));
+    padding: 24px 32px;
+  }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 4px 0 0; color: #ffe3e6; font-size: 14px; }
+  main { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--muted); }
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #0d0f15;
+    color: var(--text);
+    font-size: 15px;
+  }
+  button, .btn {
+    background: var(--red);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 14px;
+    display: inline-block;
+    text-decoration: none;
+  }
+  button:hover, .btn:hover { background: #c22a3e; }
+  .btn-secondary { background: #2a2e3a; }
+  .btn-secondary:hover { background: #3a3f4e; }
+  .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+  .flash.error { background: #3a1016; border: 1px solid var(--red); color: #ffb3bb; }
+  .risk-badge {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .risk-High { background: rgba(227,52,74,0.15); color: var(--high); border: 1px solid var(--high); }
+  .risk-Medium { background: rgba(227,163,58,0.15); color: var(--medium); border: 1px solid var(--medium); }
+  .risk-Low { background: rgba(58,176,125,0.15); color: var(--low); border: 1px solid var(--low); }
+  .finding {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #12141c;
+  }
+  .finding.High { border-left-color: var(--high); }
+  .finding.Medium { border-left-color: var(--medium); }
+  .finding.Low { border-left-color: var(--low); }
+  .finding-title { font-weight: 700; margin-bottom: 4px; }
+  .finding-sev { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; margin-left: 8px; }
+  .finding-detail { color: var(--muted); font-size: 14px; margin: 6px 0; }
+  .finding-suggestion { font-size: 13.5px; color: #b9d7c7; background: rgba(58,176,125,0.08); padding: 8px 10px; border-radius: 6px; }
+  .summary-grid { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+  .summary-card { background: #12141c; border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; min-width: 140px; }
+  .summary-card .num { font-size: 26px; font-weight: 700; }
+  .summary-card .label { color: var(--muted); font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Mini Security Assessment Tool</h1>
+  <p>Basic vulnerability scanner — header checks, SQLi &amp; XSS testing. Authorized lab targets only.</p>
+</header>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Week 4 — Security Assessment Project · For educational / authorized lab use only</footer>
+</body>
+</html>
